@@ -1,0 +1,51 @@
+name: Publish ReproBov APK
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'ReproBov.apk'
+      - '.github/workflows/publish-apk.yml'
+permissions:
+  contents: write
+concurrency:
+  group: publish-android-apk
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+      - name: Verify and publish the signed Android installer
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          APK: ReproBov.apk
+          APP: ReproBov
+        run: |
+          set -euo pipefail
+          test -s "$APK"
+          AAPT="$(find "$ANDROID_HOME/build-tools" -type f -name aapt | sort -V | tail -1)"
+          test -x "$AAPT"
+          "$(dirname "$AAPT")/apksigner" verify "$APK"
+          BADGING="$("$AAPT" dump badging "$APK")"
+          VERSION="$(printf '%s\n' "$BADGING" | sed -n "s/^package:.*versionName='\([^']*\)'.*/\1/p")"
+          CODE="$(printf '%s\n' "$BADGING" | sed -n "s/^package:.*versionCode='\([0-9]*\)'.*/\1/p")"
+          test -n "$VERSION"
+          [[ "$CODE" =~ ^[0-9]+$ ]]
+          SAFE="$(printf '%s' "$VERSION" | tr -c '[:alnum:].-' '-')"
+          TAG="v${SAFE}-${CODE}"
+          DIGEST="$(sha256sum "$APK" | cut -d' ' -f1)"
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            EXISTING="$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json body --jq .body)"
+            if grep -Fq "SHA256: $DIGEST" <<< "$EXISTING"; then
+              echo "This exact version already exists."
+              exit 0
+            fi
+            echo "::error::Version already exists. Increment Android versionCode/versionName before publishing."
+            exit 1
+          fi
+          printf 'Android version: %s\nVersionCode: %s\nSHA256: %s\n' "$VERSION" "$CODE" "$DIGEST" > release-notes.txt
+          gh release create "$TAG" "$APK" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "$APP $VERSION" --notes-file release-notes.txt --latest
