@@ -1,10 +1,10 @@
-﻿# ReproBov Movil - Instalacion & Actualizaciones
+# ReproBov Movil - Instalacion & Actualizaciones
 **Solugan SG - Gestion Reproductiva y Clinica Ganadera**
 
 ---
 
-### Ultima Version Oficial: `V 171226-1720` (`1.0.33+10033`)
-*Fecha de Publicacion:* 17/12/2026 17:20 (America/Bogota)
+### Ultima Version Oficial: `V 181226-0839` (`1.0.34+10034`)
+*Fecha de Publicacion:* 18/12/2026 08:39 (America/Bogota)
 
 ---
 
@@ -12,7 +12,7 @@
 
 Toca cualquiera de los siguientes enlaces para iniciar la descarga:
 - **[Descarga Directa Inmediata (ReproBov.apk)](https://raw.githubusercontent.com/solugansg/ReproBov-Apk/main/ReproBov.apk)**
-- **[Descarga Versionada (ReproBov-V171226-1720.apk)](https://raw.githubusercontent.com/solugansg/ReproBov-Apk/main/ReproBov-V171226-1720.apk)**
+- **[Descarga Versionada (ReproBov-V181226-0839.apk)](https://raw.githubusercontent.com/solugansg/ReproBov-Apk/main/ReproBov-V181226-0839.apk)**
 
 > **Enlace corto para escribir en el navegador de la tablet:**
 > Enlace: `tinyurl.com/2cxxzghc`

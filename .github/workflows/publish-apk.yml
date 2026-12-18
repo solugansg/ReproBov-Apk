@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - 'ReproBov.apk'
+      - 'release_version.json'
       - '.github/workflows/publish-apk.yml'
 permissions:
   contents: write
@@ -35,6 +36,13 @@ jobs:
           CODE="$(printf '%s\n' "$BADGING" | sed -n "s/^package:.*versionCode='\([0-9]*\)'.*/\1/p")"
           test -n "$VERSION"
           [[ "$CODE" =~ ^[0-9]+$ ]]
+          DISPLAY_VERSION="$VERSION"
+          if [ -f "release_version.json" ]; then
+            LABEL="$(jq -r '.versionLabel // empty' release_version.json)"
+            if [ -n "$LABEL" ]; then
+              DISPLAY_VERSION="$LABEL"
+            fi
+          fi
           SAFE="$(printf '%s' "$VERSION" | tr -c '[:alnum:].-' '-')"
           TAG="v${SAFE}-${CODE}"
           DIGEST="$(sha256sum "$APK" | cut -d' ' -f1)"
@@ -47,5 +55,5 @@ jobs:
             echo "::error::Version already exists. Increment Android versionCode/versionName before publishing."
             exit 1
           fi
-          printf 'Android version: %s\nVersionCode: %s\nSHA256: %s\n' "$VERSION" "$CODE" "$DIGEST" > release-notes.txt
-          gh release create "$TAG" "$APK" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "$APP $VERSION" --notes-file release-notes.txt --latest
+          printf 'Android version: %s\nTechnical versionName: %s\nVersionCode: %s\nSHA256: %s\n' "$DISPLAY_VERSION" "$VERSION" "$CODE" "$DIGEST" > release-notes.txt
+          gh release create "$TAG" "$APK" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "$APP $DISPLAY_VERSION" --notes-file release-notes.txt --latest
